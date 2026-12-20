@@ -1,0 +1,31 @@
+{
+  "name": "playmat-game",
+  "version": "1.0.0",
+  "description": "T\u00e1ncsz\u0151nyeg",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "voice": "node scripts/gen-voice.mjs",
+    "shots": "node scripts/screenshots.mjs",
+    "mix": "node scripts/mixcheck.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "tone": "^15.1.22"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "module"
+}

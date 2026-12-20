@@ -1,0 +1,137 @@
+/* ============ "Állat-jóga" yoga story mode ============ */
+:root { --breath: 8s; --ph: 4s; }
+
+/* ---------- the rig ---------- */
+.yg-rig { width: 100%; height: 100%; overflow: visible; }
+.yg-rig [data-p] { transition: transform 0.8s ease; }
+.yg-rig [data-o] { transition: opacity 0.8s ease; }
+.yg-rig .k-shadow { transition: transform 0.8s ease; }
+.yg-rig.still [data-p], .yg-rig.still [data-o], .yg-rig.still .k-shadow { transition: none; }
+.yg-rig .k-breath { transition: transform var(--ph) ease-in-out; }
+.ph-in .yg-rig .k-breath { transform: scale(1.03, 1.025); }
+.ph-out .yg-rig .k-breath { transform: scale(1, 1); }
+.yg-rig .k-tongue { transform: scaleY(0.05); opacity: 0; transition: transform 0.7s ease, opacity 0.5s ease; }
+.ph-out .yg-rig.pose-lion .k-tongue { transform: scaleY(1); opacity: 1; }
+.yg-rig .k-smile { transition: opacity 0.4s; }
+.yg-rig .k-eyes-open { transition: opacity 0.8s; }
+.yg-rig.pose-starLying .k-eyes-open, .yg-rig.pose-turtle .k-eyes-open { opacity: 0; }
+
+/* idle motions, one cycle per breath (--breath) */
+.yg-rig.pose-tree .k-sway { animation: yg-sway calc(var(--breath) / 2) ease-in-out infinite alternate; }
+.yg-rig.pose-frog .k-hop { animation: yg-hop var(--breath) ease-in-out infinite; }
+/* butterfly: knees (and the hands holding the feet) flap between --dn and --up; the wings flap in sync */
+.yg-rig.pose-butterfly [data-p] { animation: yg-bf calc(var(--breath) / 4) ease-in-out 0.9s infinite; }
+.yg-rig.pose-butterfly .k-wingflap { animation: yg-wing calc(var(--breath) / 4) ease-in-out 0.9s infinite; }
+@keyframes yg-bf { 0%, 100% { transform: var(--dn); } 50% { transform: var(--up); } }
+@keyframes yg-wing { 0%, 100% { transform: scaleX(1) rotate(0deg); } 50% { transform: scaleX(0.5) rotate(-3deg); } }
+/* tree: palms together on the exhale, branches open on the inhale; the crown breathes and sways */
+.ph-in .yg-rig.pose-tree [data-p], .ph-out .yg-rig.pose-tree [data-p] { transition-duration: var(--ph); transition-timing-function: ease-in-out; }
+.ph-in .yg-rig.pose-tree [data-p] { transform: var(--up) !important; }
+.yg-rig .k-crown { transition: transform var(--ph) ease-in-out; }
+.ph-in .yg-rig.pose-tree .k-crown { transform: scale(1.1); }
+.yg-rig.pose-tree .k-crownsway { animation: yg-crown calc(var(--breath) / 2) ease-in-out infinite alternate; }
+@keyframes yg-crown { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
+.yg-rig.still *, .yg-rig.still { animation: none !important; }
+.yg-rig.pose-elephant .k-swing { animation: yg-swing var(--breath) ease-in-out infinite alternate; }
+.yg-rig.pose-snake .k-nod { animation: yg-nod calc(var(--breath) / 2) ease-in-out infinite alternate; }
+@keyframes yg-sway { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
+@keyframes yg-hop { 0%, 55%, 100% { transform: translateY(0) scale(1, 1); } 62% { transform: translateY(2px) scale(1.04, 0.95); } 74% { transform: translateY(-15px) scale(0.98, 1.04); } 88% { transform: translateY(0) scale(1.03, 0.96); } }
+@keyframes yg-swing { from { transform: rotate(-13deg); } to { transform: rotate(13deg); } }
+@keyframes yg-nod { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+.play.paused .yg-rig * { animation-play-state: paused !important; }
+
+/* debug pose sheet (?debug=1&poses=yoga) */
+.yoga-poses { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); background: #fff6e5; }
+.yoga-poses .pose-cell { padding: 0.4vh; position: relative; }
+.yoga-poses .pose-cell b { position: absolute; left: 1.2vh; top: 0.8vh; margin: 0; font-size: 2.2vh; }
+.yoga-poses .pose-cell small { position: absolute; right: 1.2vh; top: 1.2vh; font-size: 1.5vh; }
+.freeze-poses { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.yoga-poses .pose-fig { padding-bottom: 0; flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; }
+.yoga-poses .pose-fig { position: relative; }
+.yoga-poses .pose-fig .yg-rig, .yoga-poses .pose-fig > svg { position: absolute; inset: 0; height: 100%; width: 100%; }
+
+/* ---------- start screen: five mode buttons must fit ---------- */
+.row.modes { gap: 1vh; }
+.row.modes .big-btn { min-width: 0; padding: 1vh 0.4vh; }
+.row.modes .big-btn .lbl { font-size: clamp(11px, 2.05vh, 22px); text-align: center; line-height: 1.1; }
+.row.modes .big-btn .ico { height: clamp(34px, 7vh, 76px); }
+.mode-ico.mode-yoga .yg-rig { width: 100%; height: 100%; }
+.mode-ico.mode-yoga { aspect-ratio: 1; }
+#song-block[hidden], #story-block[hidden], #breaths-block[hidden] { display: none; }
+#story-block .big-btn { min-width: 0; }
+
+/* ---------- the yoga play screen ---------- */
+.play.mode-yoga .stage, .play.mode-yoga .jar, .play.mode-yoga .card-slot, .play.mode-yoga .kid-slot,
+.play.mode-yoga .dance, .play.mode-yoga .freeze, .play.mode-yoga .bg-decor { display: none; }
+.play.mode-yoga { background: #e6f3e0; }
+.yg-scene { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
+.yg-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.yg-cloud { position: absolute; left: 0; height: auto; animation: yg-cloud linear infinite; will-change: transform; }
+@keyframes yg-cloud { from { transform: translateX(-30vw); } to { transform: translateX(110vw); } }
+.yg-leaf { position: absolute; top: -12vh; width: 5vh; height: auto; opacity: 0.85; animation: yg-leaf linear infinite; }
+@keyframes yg-leaf {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(5vw, 28vh) rotate(70deg); }
+  50% { transform: translate(-3vw, 58vh) rotate(150deg); }
+  75% { transform: translate(5vw, 86vh) rotate(230deg); }
+  100% { transform: translate(0, 118vh) rotate(300deg); }
+}
+.yg-sun { animation: yg-sun 40s ease-in-out infinite alternate; transform-origin: 1150px 560px; }
+@keyframes yg-sun { from { transform: scale(0.96); opacity: 0.85; } to { transform: scale(1.06); opacity: 1; } }
+.yg-rays { animation: yg-rays 18s ease-in-out infinite alternate; }
+@keyframes yg-rays { from { opacity: 0.55; } to { opacity: 1; } }
+
+.yg-stage { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.yg-girl { position: absolute; left: 36vw; bottom: 3vh; height: 92vh; aspect-ratio: 300 / 255; transform: translateX(-50%); filter: drop-shadow(0 1vh 0 rgba(90, 60, 40, 0.1)); }
+.yg-icon {
+  position: absolute; left: 4.5vw; top: 9vh; width: 24vh; height: 24vh; border-radius: 50%; padding: 2.2vh;
+  background: rgba(255, 255, 255, 0.82); border: 1vh solid rgba(255, 255, 255, 0.95); box-shadow: 0 1.2vh 0 rgba(90, 60, 40, 0.1), inset 0 0 0 0.6vh #ffe9b8;
+}
+.yg-icon svg { width: 100%; height: 100%; overflow: visible; }
+
+.yg-balloon { position: absolute; right: 8vw; bottom: 15vh; height: 60vh; aspect-ratio: 200 / 320; }
+.yg-balloon-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1.4vh 0 rgba(120, 60, 100, 0.1)); }
+.yg-balloon-body {
+  transform-origin: 100px 252px; transform: scale(0.58); filter: hue-rotate(0deg) brightness(1);
+  transition: transform var(--ph) ease-in-out, filter var(--ph) ease-in-out;
+}
+.ph-in .yg-balloon-body { transform: scale(1); filter: hue-rotate(40deg) brightness(1.06); }
+.ph-out .yg-balloon-body { transform: scale(0.58); filter: hue-rotate(0deg) brightness(1); }
+.yg-dots { position: absolute; left: 50%; top: calc(100% + 2.4vh); transform: translateX(-50%); display: flex; gap: 1.8vh; white-space: nowrap; }
+.yg-dots i {
+  width: 3.4vh; height: 3.4vh; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ffc2dc 70%); border: 0.5vh solid #e889ba;
+  opacity: 0.28; transform: scale(0.7); transition: opacity 1.2s ease, transform 1.2s ease;
+}
+.yg-dots i.on { opacity: 1; transform: scale(1); }
+
+/* the ending: night sky, twinkling stars, the moon */
+.yg-night { position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none; transition: opacity var(--night-s, 10s) ease-in-out; }
+.play.night .yg-night { opacity: 1; }
+.yg-night-sky { position: absolute; inset: 0; background: linear-gradient(to bottom, #101a40 0%, #232a66 55%, #3a3a7c 100%); }
+.yg-stars i { position: absolute; border-radius: 50%; background: #fff8d8; box-shadow: 0 0 0.8vh 0.15vh rgba(255, 243, 184, 0.75); animation: yg-twinkle 3.6s ease-in-out infinite; }
+.yg-stars i.big { box-shadow: 0 0 1.4vh 0.35vh rgba(255, 243, 184, 0.9); transform-origin: 50% 50%; }
+@keyframes yg-twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.25); } }
+.yg-moon { position: absolute; right: 12vw; top: 7vh; width: 24vh; height: 24vh; animation: yg-moon 12s ease-in-out infinite alternate; }
+@keyframes yg-moon { from { transform: translateY(0); } to { transform: translateY(1.6vh); } }
+.yg-hills-night { position: absolute; left: -10%; right: -10%; bottom: -14vh; height: 34vh; border-radius: 50% 50% 0 0 / 70% 70% 0 0; background: #1b2352; box-shadow: 0 -1vh 4vh rgba(90, 90, 190, 0.3); }
+.play.night .yg-scene { opacity: 0; }
+.yg-scene { transition: opacity var(--night-s, 10s) ease-in-out; }
+.play.night .yg-girl { filter: drop-shadow(0 0 2.4vh rgba(255, 240, 200, 0.35)); transition: filter 6s; }
+.play.ending .yg-balloon, .play.ending .yg-icon { opacity: 0; transition: opacity 3s ease; }
+
+.yg-end { position: absolute; left: 50%; bottom: 5vh; transform: translateX(-50%); z-index: 6; display: flex; gap: 5vh; align-items: center; opacity: 0; pointer-events: none; transition: opacity 3s ease; }
+.play.end-ready .yg-end { opacity: 1; pointer-events: auto; }
+.yg-btn { border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 28%, #a9d9a0, #6fb86a 62%, #4f9a4f); box-shadow: 0 1vh 0 #3a7a3a, 0 2vh 3vh rgba(30, 40, 90, 0.35), inset 0 0.5vh 0 rgba(255, 255, 255, 0.4); }
+.yg-btn.again { width: 17vh; height: 17vh; }
+.yg-btn.home { width: 10vh; height: 10vh; background: radial-gradient(circle at 35% 28%, #d8d0f6, #a698e0 62%, #8678c8); box-shadow: 0 1vh 0 #6a5cae, 0 2vh 3vh rgba(30, 40, 90, 0.35), inset 0 0.5vh 0 rgba(255, 255, 255, 0.4); color: #fff; }
+.yg-btn .icon { width: 58%; height: 58%; }
+
+/* ---------- freeze-dance statues: the girl frozen in a pose, tinted light blue, with ice sparkles ---------- */
+.statue { position: relative; width: 100%; height: 100%; }
+.statue > div { position: absolute; inset: 0; }
+.statue svg:not(.statue-sparkle) { width: 100%; height: 100%; display: block; }
+.statue-ice { opacity: 0.72; pointer-events: none; }
+.statue-body { filter: drop-shadow(0 0 1.6vh rgba(170, 228, 255, 0.95)); }
+.statue-sparkle { position: absolute; width: calc(var(--sc, 1) * 9%); height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); animation: statue-twinkle 1.5s ease-in-out infinite; overflow: visible; }
+@keyframes statue-twinkle { 0%, 100% { opacity: 0.35; transform: translate(-50%, -50%) scale(0.6) rotate(0deg); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1) rotate(20deg); } }
+.freeze-poses .statue-sparkle { animation: none; opacity: 1; }
