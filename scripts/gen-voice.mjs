@@ -116,15 +116,19 @@ const SEP = '\n<long pause>\n';
 const GAP_D = Number(process.env.GEMINI_GAP ?? 0.8); // silence (s) that separates phrases; inner pauses are shorter
 const GAP_DB = '-40dB';
 
+// Without an explicit language, short phrases are sometimes read with English
+// pronunciation rules. Pin the language and say it in every style prompt.
+const GEMINI_LANG = process.env.GEMINI_LANG ?? 'hu-HU';
+const HU = process.env.GEMINI_HU_PREFIX ?? 'native Hungarian speaker speaking Hungarian (magyarul) with authentic native Hungarian pronunciation and first-syllable stress, never English pronunciation; ';
 const STYLES = {
-  cue: 'playful, warm and excited female kindergarten teacher talking to a 3-year-old, encouraging, smiling, clear and not too fast',
-  freeze: 'dramatic and funny, sudden and excited, like a playful freeze-dance game for a toddler',
-  dance: 'energetic, fun and inviting, like starting a dance party for a toddler',
-  celebrate: 'very excited, joyful, cheering and proud of a toddler, big smile',
+  cue: HU + 'playful, warm and excited female kindergarten teacher talking to a 3-year-old, encouraging, smiling, clear and not too fast',
+  freeze: HU + 'dramatic and funny, sudden and excited, like a playful freeze-dance game for a toddler',
+  dance: HU + 'energetic, fun and inviting, like starting a dance party for a toddler',
+  celebrate: HU + 'very excited, joyful, cheering and proud of a toddler, big smile',
   // "Állat-jóga" lines incl. the breathing cues ("Szívd be…", "Fújd ki…")
-  yoga: 'calm, soft, warm and gentle, like a kind yoga teacher guiding a toddler, slow and soothing, smiling',
+  yoga: HU + 'calm, soft, warm and gentle, like a kind yoga teacher guiding a toddler, slow and soothing, smiling',
   // the two final lying-star lines
-  yogaStar: 'very soft, sleepy and loving, almost whispering',
+  yogaStar: HU + 'very soft, sleepy and loving, almost whispering',
 };
 // filled from src/i18n/hu.ts yogaPhrases() once the phrase inventory is loaded (below)
 const yogaSets = { all: new Set(), star: new Set() };
@@ -150,7 +154,7 @@ async function geminiRequest(text, style) {
     contents: [{ parts: [{ text, speech_metadata: { style } }] }],
     generationConfig: {
       responseModalities: ['AUDIO'],
-      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } },
+      speechConfig: { languageCode: GEMINI_LANG, voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } },
     },
   });
   for (let attempt = 0; attempt < 6; attempt++) {
