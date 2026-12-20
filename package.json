@@ -1,7 +1,7 @@
 {
   "name": "playmat-game",
   "version": "1.0.0",
-  "description": "T\u00e1ncsz\u0151nyeg",
+  "description": "Táncszőnyeg",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -16,6 +16,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@fontsource/nunito": "^5.3.1",
     "tone": "^15.1.22"
   },
   "devDependencies": {
